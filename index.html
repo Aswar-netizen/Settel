@@ -11,7 +11,8 @@
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -168,6 +169,14 @@
 
             .no-print {
                 display: none !important;
+            }
+
+            /* FIX: lebar kertas < 1024px membuat class 'hidden lg:flex' menyembunyikan preview */
+            main, #panelPreview {
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: none !important;
             }
 
             .print-only-container {
@@ -593,7 +602,8 @@
         // =========================================================================
         // 4. SYNC PREVIEW - PERBAIKAN: TIDAK RENDER FRAME KOSONG
         // =========================================================================
-        function syncPreview() {
+        function syncPreview(readForm = true) {
+            if (readForm) { // FIX: false saat download dari riwayat
             appState.tanggal = document.getElementById('inputTanggal').value;
             appState.noTT = document.getElementById('inputNoTT').value;
             appState.siteName = document.getElementById('inputSiteName').value;
@@ -601,6 +611,7 @@
             appState.cluster = document.getElementById('inputCluster').value;
             appState.kordinator = document.getElementById('inputKordinator').value;
             appState.deskripsi = document.getElementById('inputDeskripsi').value;
+            }
 
             document.getElementById('prevTanggal').textContent = `: ${formatTanggalIndo(appState.tanggal)}`;
             document.getElementById('prevNoTT').textContent = `: ${appState.noTT.trim() || '-'}`;
@@ -1006,42 +1017,100 @@
             appState.beforePhotos = [...record.beforePhotos];
             appState.afterPhotos = [...record.afterPhotos];
             
-            syncPreview();
+            syncPreview(false);
 
             // Tunggu sebentar agar DOM ter-render ulang
             await new Promise(resolve => setTimeout(resolve, 300));
 
-            generatePDF(`Settlement_${record.siteName || record.noTT}.pdf`);
+            // FIX: tunggu PDF selesai sebelum data form dikembalikan
+            await generatePDF(`Settlement_${record.siteName || record.noTT}.pdf`);
 
             Object.assign(appState, savedState);
             syncPreview();
         }
 
-        function generatePDF(filename) {
-            const element = document.getElementById('a4DocumentSheet');
-            
-            const opt = {
-                margin: [5, 5, 5, 5],
-                filename: filename,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { 
-                    scale: 2, 
-                    useCORS: true, 
-                    logging: false,
-                    // Penting: biarkan canvas mengikuti tinggi konten asli
-                    windowWidth: element.scrollWidth
-                },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                // PERBAIKAN: Hapus 'avoid-all', gunakan hanya 'css' dan 'legacy'
-                pagebreak: { mode: ['css', 'legacy'] }
-            };
+        // FIX: html2canvas tidak mendukung object-fit, jadi mode cover di-crop dulu
+        async function cropCoverPhotos(element) {
+            const ratio = 3.5; // lebar : tinggi frame foto
+            const originals = [];
+            for (const img of element.querySelectorAll('img.photo-slot-img-fill')) {
+                await img.decode();
+                let w = img.naturalWidth, h = w / ratio;
+                if (h > img.naturalHeight) { h = img.naturalHeight; w = h * ratio; }
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(w);
+                canvas.height = Math.round(h);
+                canvas.getContext('2d').drawImage(img,
+                    (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h,
+                    0, 0, canvas.width, canvas.height);
+                originals.push([img, img.src]);
+                img.src = canvas.toDataURL('image/jpeg', 0.9);
+                await img.decode();
+            }
+            return () => originals.forEach(([img, src]) => img.src = src);
+        }
 
-            html2pdf().set(opt).from(element).save().then(() => {
+        async function generatePDF(filename) {
+            // Potret salinan lembar A4 yang berdiri sendiri (tidak ikut skala / tab preview)
+            const sheet = document.getElementById('a4DocumentSheet').cloneNode(true);
+            sheet.removeAttribute('id');
+            Object.assign(sheet.style, {
+                position: 'absolute', left: '0', top: '0', margin: '0',
+                zIndex: '-1', boxShadow: 'none', borderRadius: '0'
+            });
+
+            // Tailwind membuat img display:block, sehingga teks di html2canvas turun
+            const textFix = document.createElement('style');
+            textFix.textContent = 'img { display: inline-block !important; }';
+
+            try {
+                document.body.appendChild(sheet);
+                await document.fonts.ready;
+                await Promise.all([...sheet.querySelectorAll('img')].map(img => img.decode()));
+                await cropCoverPhotos(sheet);
+                document.head.appendChild(textFix);
+
+                const canvas = await html2canvas(sheet, { scale: 2, useCORS: true, logging: false });
+
+                // Titik aman untuk ganti halaman: bagian bawah setiap baris foto
+                const box = sheet.getBoundingClientRect();
+                const ratio = canvas.width / box.width;
+                const breaks = [...sheet.querySelectorAll('.photo-slot-media-row')]
+                    .map(row => Math.floor((row.getBoundingClientRect().bottom - box.top) * ratio));
+
+                const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+                const pxPerMm = canvas.width / 210; // lebar kertas penuh, jadi pasti center
+                const maxSlice = Math.floor(287 * pxPerMm); // 297mm - margin atas bawah 5mm
+
+                let y = 0;
+                while (canvas.height - y > 2) {
+                    let end = canvas.height;
+                    if (end - y > maxSlice) {
+                        const fit = breaks.filter(p => p > y && p <= y + maxSlice);
+                        end = fit.length ? Math.max(...fit) : y + maxSlice;
+                    }
+                    const page = document.createElement('canvas');
+                    page.width = canvas.width;
+                    page.height = end - y;
+                    const ctx = page.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, page.width, page.height);
+                    ctx.drawImage(canvas, 0, -y);
+
+                    if (y > 0) pdf.addPage();
+                    pdf.addImage(page.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 5, 210, page.height / pxPerMm);
+                    y = end;
+                }
+
+                pdf.save(filename);
                 showToast('PDF berhasil diunduh!', 'success');
-            }).catch(err => {
+            } catch (err) {
                 console.error(err);
                 showToast('Gagal membuat PDF.', 'error');
-            });
+            } finally {
+                textFix.remove();
+                sheet.remove();
+            }
         }
 
         function triggerPrintPDF() { window.print(); }
