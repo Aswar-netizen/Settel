@@ -1,321 +1,1137 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Form Settlement Clearance — Generator & Arsip Digital</title>
-  
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Form Settlement Clearance — Generator & Arsip Digital</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-  <!-- html2pdf.js untuk opsi unduh PDF langsung -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { navy: '#0F172A', skybrand: '#0284C7' }
+                }
+            }
+        };
+    </script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: { navy: '#0F172A', skybrand: '#0284C7' }
+    <style>
+        /* ==========================================================================
+           1. GLOBAL STYLES
+           ========================================================================== */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F1F5F9;
+            color: #0F172A;
         }
-      }
-    };
-  </script>
 
-  <style>
-    body { font-family: 'Inter', sans-serif; background-color: #F1F5F9; color: #0F172A; }
-    .a4-sheet { width: 210mm; height: 297mm; min-height: 297mm; max-height: 297mm; background: #FFFFFF; box-sizing: border-box; padding: 7mm 12mm; display: flex; flex-direction: column; justify-content: flex-start; gap: 4.5px; position: relative; overflow: hidden; }
-    .a4-top-block { flex: 0 0 auto; }
-    .a4-photos-section { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; overflow: hidden; }
-    .a4-photo-group { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-    .photo-grid-table { width: 100%; height: 100%; flex: 1 1 auto; min-height: 0; table-layout: fixed; border-collapse: collapse; border-spacing: 0; }
-    .photo-grid-table th, .photo-grid-table td { width: 50%; box-sizing: border-box; overflow: hidden; padding: 0; vertical-align: middle; }
-    .photo-slot-label-row { height: 17px; max-height: 17px; }
-    .photo-slot-media-row { height: 100px; max-height: 100px; }
-    .photo-slot-media-row td { height: 100px; max-height: 100px; }
-    .photo-slot-box { width: 100%; height: 100px; max-width: 100%; max-height: 100px; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #F8FAFC; padding: 2px; box-sizing: border-box; position: relative; }
-    .photo-slot-img-fit { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; border-radius: 2px; flex-shrink: 0; }
-    .photo-slot-img-fill { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; display: block; border-radius: 2px; flex-shrink: 0; }
-    .preview-wrapper { display: flex; justify-content: center; align-items: flex-start; overflow-x: auto; padding: 1.25rem; }
-    @media (max-width: 1280px) { .a4-scale-container { transform-origin: top center; } }
+        /* ==========================================================================
+           2. A4 DOCUMENT PREVIEW
+           ========================================================================== */
+        .a4-sheet {
+            width: 210mm;
+            /* HAPUS min-height: 297mm - biarkan natural flow agar PDF tidak terpotong */
+            background: #FFFFFF;
+            box-sizing: border-box;
+            padding: 7mm 12mm;
+            display: flex;
+            flex-direction: column;
+            gap: 3px; /* Kurangi gap agar lebih rapat */
+            position: relative;
+        }
 
-    @media print {
-      @page { size: A4 portrait; margin: 0; }
-      html, body { width: 210mm; height: 297mm; min-height: 297mm; max-height: 297mm; margin: 0 !important; padding: 0 !important; background: #FFFFFF !important; overflow: hidden !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      .no-print { display: none !important; }
-      .print-only-container { display: block !important; position: fixed !important; top: 0 !important; left: 0 !important; width: 210mm !important; height: 297mm !important; min-height: 297mm !important; max-height: 297mm !important; margin: 0 !important; padding: 0 !important; background: #FFFFFF !important; box-shadow: none !important; z-index: 99999 !important; overflow: hidden !important; }
-      .a4-scale-container { transform: none !important; width: 210mm !important; height: 297mm !important; min-height: 297mm !important; max-height: 297mm !important; overflow: hidden !important; }
-      .a4-sheet { box-shadow: none !important; border: none !important; margin: 0 !important; width: 210mm !important; height: 297mm !important; min-height: 297mm !important; max-height: 297mm !important; padding: 7mm 12mm !important; overflow: hidden !important; }
-      .photo-grid-table { table-layout: fixed !important; }
-      .photo-slot-label-row { height: 17px !important; max-height: 17px !important; }
-      .photo-slot-media-row, .photo-slot-media-row td { height: 100px !important; max-height: 100px !important; }
-      .photo-slot-box { width: 100% !important; height: 100px !important; max-width: 100% !important; max-height: 100px !important; overflow: hidden !important; }
-      .photo-slot-img-fit { max-width: 100% !important; max-height: 100% !important; width: auto !important; height: auto !important; object-fit: contain !important; }
-      .photo-slot-img-fill { width: 100% !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important; object-fit: cover !important; }
-    }
-  </style>
+        .a4-top-block {
+            flex: 0 0 auto;
+        }
+
+        .a4-photos-section {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 3px; /* Kurangi gap antar section foto */
+        }
+
+        .a4-photo-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* TABLE PHOTO GRID */
+        .photo-grid-table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+            border-spacing: 0;
+            border: 1px solid #CBD5E1;
+        }
+
+        .photo-grid-table th,
+        .photo-grid-table td {
+            width: 50%;
+            box-sizing: border-box;
+            overflow: hidden;
+            padding: 0;
+            vertical-align: middle;
+            border: 1px solid #CBD5E1;
+        }
+
+        .photo-slot-label-row th {
+            height: 18px;
+            padding: 2px 4px;
+            text-align: center;
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .photo-slot-label-row.before-label th {
+            background-color: #FEF2F2;
+            color: #B91C1C;
+        }
+
+        .photo-slot-label-row.after-label th {
+            background-color: #ECFDF5;
+            color: #047857;
+        }
+
+        .photo-slot-media-row td {
+            height: 100px;
+            max-height: 100px;
+            padding: 0;
+        }
+
+        /* FRAME FOTO RAPAT */
+        .photo-slot-box {
+            width: 100%;
+            height: 100px;
+            max-width: 100%;
+            max-height: 100px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #F8FAFC;
+            padding: 0;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .photo-slot-img-fit {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 0;
+            flex-shrink: 0;
+        }
+
+        .photo-slot-img-fill {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 0;
+            flex-shrink: 0;
+        }
+
+        /* ==========================================================================
+           3. PRINT MEDIA QUERIES - PERBAIKAN MULTI-PAGE
+           ========================================================================== */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+
+            html, body {
+                width: 210mm;
+                height: auto;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #FFFFFF !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-only-container {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                height: auto !important;
+                box-shadow: none !important;
+                overflow: visible !important;
+            }
+
+            .a4-scale-container {
+                transform: none !important;
+                width: 100% !important;
+                height: auto !important;
+            }
+
+            .a4-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                width: 210mm !important;
+                /* HAPUS min-height - biarkan natural */
+                padding: 7mm 12mm !important;
+                overflow: visible !important;
+            }
+
+            .photo-slot-media-row td {
+                height: 100px !important;
+                max-height: 100px !important;
+            }
+
+            .photo-slot-box {
+                height: 100px !important;
+                max-height: 100px !important;
+            }
+        }
+
+        /* Responsive Scaling */
+        .preview-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-x: auto;
+            padding: 1.25rem;
+            background: #e2e8f0;
+            border-radius: 12px;
+        }
+
+        @media (max-width: 1280px) {
+            .a4-scale-container {
+                transform-origin: top center;
+            }
+        }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <header class="no-print bg-[#0F172A] text-white border-b-4 border-[#0284C7] sticky top-0 z-40 shadow-md">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-[#0284C7] flex items-center justify-center shadow-inner">
-          <i data-lucide="file-check-2" class="w-5 h-5 text-white"></i>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Settlement Clearance Generator</h1>
-          <p class="text-[11px] text-sky-300 font-medium">Input Data Lapangan • Arsip Otomatis • Siap Cetak A4 PDF</p>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="resetForm()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition border border-slate-700">
-          <i data-lucide="file-plus" class="w-4 h-4"></i><span>Buat Baru</span>
-        </button>
-        <button type="button" onclick="openHistoryDrawer()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 transition border border-slate-700 relative">
-          <i data-lucide="folder-clock" class="w-4 h-4 text-sky-400"></i><span>Riwayat Tersimpan</span>
-          <span id="historyCountBadge" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#0284C7] text-white">0</span>
-        </button>
-        <button type="button" onclick="saveCurrentSettlement()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-sm">
-          <i data-lucide="save" class="w-4 h-4"></i><span>Simpan Data</span>
-        </button>
-        <button type="button" onclick="triggerPrintPDF()" class="px-3.5 py-2 rounded-lg bg-[#0284C7] hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-sm">
-          <i data-lucide="printer" class="w-4 h-4"></i><span>Print / Simpan PDF</span>
-        </button>
-      </div>
-    </div>
-    <div class="lg:hidden grid grid-cols-2 border-t border-slate-800 bg-slate-900 text-xs font-semibold">
-      <button type="button" id="tabBtnForm" onclick="switchMobileTab('form')" class="py-2.5 text-center border-b-2 border-[#0284C7] text-sky-400 flex items-center justify-center gap-1.5">
-        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Input Form & Foto
-      </button>
-      <button type="button" id="tabBtnPreview" onclick="switchMobileTab('preview')" class="py-2.5 text-center border-b-2 border-transparent text-slate-400 flex items-center justify-center gap-1.5">
-        <i data-lucide="eye" class="w-3.5 h-3.5"></i> Pratinjau A4 PDF
-      </button>
-    </div>
-  </header>
-
-  <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <main class="flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-6 lg:px-6 lg:py-5">
-    
-    <section id="panelForm" class="no-print lg:col-span-5 xl:col-span-5 flex flex-col gap-4 p-4 lg:p-0">
-      <div class="bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between">
-        <div class="flex items-center gap-2 text-xs">
-          <span id="recordStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span id="recordStatusText" class="font-semibold text-slate-700">Draft Baru (Belum Disimpan)</span>
-        </div>
-        <span class="text-[11px] text-slate-400">Auto-kompres foto aktif</span>
-      </div>
-
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center gap-2">
-          <span class="w-1.5 h-4 bg-[#0284C7] rounded-full"></span>
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">1. Informasi Pengajuan & Detail Site</h2>
-        </div>
-        <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pengajuan</label><input type="date" id="inputTanggal" oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:border-transparent" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">No. TT</label><input type="text" id="inputNoTT" placeholder="Contoh: TT-20261211-001" oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:border-transparent" /></div>
-          <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Site Name</label><input type="text" id="inputSiteName" placeholder="Masukkan nama atau ID site..." oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:border-transparent" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">PIC</label><input type="text" id="inputPIC" placeholder="Nama PIC lapangan" oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:border-transparent" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Cluster</label><input type="text" id="inputCluster" placeholder="Nama area / cluster" oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:border-transparent" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Kordinator</label><input type="text" id="inputKordinator" placeholder="Nama koordinator" oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:border-transparent" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Request (Rp)</label><div class="relative"><span class="absolute inset-y-0 left-0 pl-3 flex items-center text-sm font-bold text-slate-500">Rp</span><input type="text" id="inputNominal" inputmode="numeric" placeholder="0" oninput="handleNominalInput(this)" class="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:border-transparent" /></div></div>
-          <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Pekerjaan / Clearance Note</label><textarea id="inputDeskripsi" rows="3" placeholder="Tuliskan detail pekerjaan / clearance note di sini..." oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:border-transparent resize-none"></textarea></div>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="bg-red-50/80 border-b border-red-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-red-600"></span><h2 class="text-xs font-bold uppercase tracking-wider text-red-800">2. Dokumentasi Foto — BEFORE (4 Foto)</h2></div>
-          <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition shadow-sm"><i data-lucide="images" class="w-3.5 h-3.5"></i><span>Pilih Sekaligus (Maks. 4)</span><input type="file" accept="image/*" multiple class="hidden" onchange="handleBatchUpload('before', this.files)" /></label>
-        </div>
-        <div class="p-4 grid grid-cols-2 gap-3" id="beforeUploadGrid"></div>
-      </div>
-
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="bg-emerald-50/80 border-b border-emerald-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-600"></span><h2 class="text-xs font-bold uppercase tracking-wider text-emerald-800">3. Dokumentasi Foto — AFTER (4 Foto)</h2></div>
-          <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm"><i data-lucide="images" class="w-3.5 h-3.5"></i><span>Pilih Sekaligus (Maks. 4)</span><input type="file" accept="image/*" multiple class="hidden" onchange="handleBatchUpload('after', this.files)" /></label>
-        </div>
-        <div class="p-4 grid grid-cols-2 gap-3" id="afterUploadGrid"></div>
-      </div>
-
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-semibold text-slate-600">Tampilan Foto:</span>
-          <button type="button" id="btnFitContain" onclick="setPhotoFit('contain')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0284C7] text-white transition">Fit (Utuh)</button>
-          <button type="button" id="btnFitCover" onclick="setPhotoFit('cover')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Fill (Penuh)</button>
-        </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <button type="button" onclick="downloadDirectPDF()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition"><i data-lucide="download" class="w-4 h-4"></i><span>Unduh PDF Langsung</span></button>
-          <button type="button" onclick="triggerPrintPDF()" class="px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm"><i data-lucide="printer" class="w-4 h-4"></i><span>Print / Save PDF</span></button>
-        </div>
-      </div>
-    </section>
-
-    <section id="panelPreview" class="hidden lg:flex lg:col-span-7 xl:col-span-7 flex-col items-center">
-      <div class="no-print w-full flex items-center justify-between px-4 lg:px-1 mb-2">
-        <div class="flex items-center gap-2 text-xs font-semibold text-slate-600"><i data-lucide="file-text" class="w-4 h-4 text-[#0284C7]"></i><span>Pratinjau Dokumen A4 (1 Halaman Siap Cetak)</span></div>
-        <span class="text-[11px] text-slate-500">Ukuran Standar: 210 × 297 mm</span>
-      </div>
-      <div class="preview-wrapper w-full bg-slate-200/70 rounded-xl border border-slate-300/80 min-h-[600px] print-only-container">
-        <div id="a4ScaleContainer" class="a4-scale-container">
-          <div id="a4DocumentSheet" class="a4-sheet shadow-xl rounded-sm">
-            <div class="a4-top-block">
-              <div class="bg-[#0F172A] border-b-[4px] border-[#0284C7] px-5 py-2.5 flex items-center justify-between">
-                <span class="text-white font-extrabold text-[16px] tracking-wide">FORM SETTLEMENT CLEARANCE</span>
-                <span class="text-[#38BDF8] font-bold text-[10.5px] tracking-wider">CLEARANCE NOTE</span>
-              </div>
-              <div class="mt-2">
-                <div class="flex items-center gap-1.5 mb-1"><span class="text-[#0284C7] font-extrabold text-[10.5px] leading-none">▎</span><span class="text-[#0F172A] font-bold text-[9.5px] tracking-wider uppercase">INFORMASI PENGAJUAN &amp; DETAIL SITE</span></div>
-                <table class="w-full border-collapse text-[10px]">
-                  <tbody>
-                    <tr><td class="w-[20%] bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">Tanggal Pengajuan</td><td class="w-[30%] bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-medium" id="prevTanggal">: -</td><td class="w-[18%] bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">PIC</td><td class="w-[32%] bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-medium" id="prevPIC">: -</td></tr>
-                    <tr><td class="bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">No. TT</td><td class="bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-medium" id="prevNoTT">: -</td><td class="bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">Cluster</td><td class="bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-medium" id="prevCluster">: -</td></tr>
-                    <tr><td class="bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">Site Name</td><td class="bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-semibold" id="prevSiteName">: -</td><td class="bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">Kordinator</td><td class="bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-medium" id="prevKordinator">: -</td></tr>
-                    <tr><td class="bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">Nominal Request</td><td colspan="3" class="bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-bold text-[11px]" id="prevNominal">: Rp 0</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="mt-1.5">
-                <div class="flex items-center gap-1.5 mb-1"><span class="text-[#0284C7] font-extrabold text-[10.5px] leading-none">▎</span><span class="text-[#0F172A] font-bold text-[9.5px] tracking-wider uppercase">DESKRIPSI PEKERJAAN</span></div>
-                <div class="w-full h-[38px] max-h-[38px] border border-[#CBD5E1] bg-white px-2.5 py-1 text-[9px] leading-snug text-[#0F172A] overflow-hidden whitespace-pre-line" id="prevDeskripsi"><span class="italic text-[#94A3B8]">Tuliskan detail pekerjaan / clearance note di sini...</span></div>
-              </div>
+    <!-- TOP NAVBAR -->
+    <header class="no-print bg-[#0F172A] text-white border-b-4 border-[#0284C7] sticky top-0 z-40 shadow-md">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#0284C7] flex items-center justify-center shadow-inner">
+                    <i data-lucide="file-check-2" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Settlement Clearance Generator</h1>
+                    <p class="text-[11px] text-sky-300 font-medium">Input Data • Arsip Otomatis • Multi-Page PDF</p>
+                </div>
             </div>
-            <div class="a4-photos-section">
-              <div class="a4-photo-group">
-                <div class="flex items-center gap-1.5 mb-0.5 shrink-0"><span class="text-[#0284C7] font-extrabold text-[10.5px] leading-none">▎</span><span class="text-[#0F172A] font-bold text-[9.5px] tracking-wider uppercase">DOKUMENTASI FOTO — BEFORE (4 FOTO)</span></div>
-                <table class="photo-grid-table border border-[#CBD5E1]"><tbody>
-                  <tr class="photo-slot-label-row"><td class="bg-[#FEF2F2] border-r border-b border-[#CBD5E1] text-center text-[8.5px] font-bold text-[#B91C1C]">BEFORE 1</td><td class="bg-[#FEF2F2] border-b border-[#CBD5E1] text-center text-[8.5px] font-bold text-[#B91C1C]">BEFORE 2</td></tr>
-                  <tr class="photo-slot-media-row"><td class="border-r border-b border-[#CBD5E1]"><div class="photo-slot-box" id="prevBefore0"><span class="text-[8px] text-[#94A3B8]">[ Foto BEFORE 1 ]</span></div></td><td class="border-b border-[#CBD5E1]"><div class="photo-slot-box" id="prevBefore1"><span class="text-[8px] text-[#94A3B8]">[ Foto BEFORE 2 ]</span></div></td></tr>
-                  <tr class="photo-slot-label-row"><td class="bg-[#FEF2F2] border-r border-b border-[#CBD5E1] text-center text-[8.5px] font-bold text-[#B91C1C]">BEFORE 3</td><td class="bg-[#FEF2F2] border-b border-[#CBD5E1] text-center text-[8.5px] font-bold text-[#B91C1C]">BEFORE 4</td></tr>
-                  <tr class="photo-slot-media-row"><td class="border-r border-[#CBD5E1]"><div class="photo-slot-box" id="prevBefore2"><span class="text-[8px] text-[#94A3B8]">[ Foto BEFORE 3 ]</span></div></td><td><div class="photo-slot-box" id="prevBefore3"><span class="text-[8px] text-[#94A3B8]">[ Foto BEFORE 4 ]</span></div></td></tr>
-                </tbody></table>
-              </div>
-              <div class="a4-photo-group">
-                <div class="flex items-center gap-1.5 mb-0.5 shrink-0"><span class="text-[#0284C7] font-extrabold text-[10.5px] leading-none">▎</span><span class="text-[#0F172A] font-bold text-[9.5px] tracking-wider uppercase">DOKUMENTASI FOTO — AFTER (4 FOTO)</span></div>
-                <table class="photo-grid-table border border-[#CBD5E1]"><tbody>
-                  <tr class="photo-slot-label-row"><td class="bg-[#ECFDF5] border-r border-b border-[#CBD5E1] text-center text-[8.5px] font-bold text-[#047857]">AFTER 1</td><td class="bg-[#ECFDF5] border-b border-[#CBD5E1] text-center text-[8.5px] font-bold text-[#047857]">AFTER 2</td></tr>
-                  <tr class="photo-slot-media-row"><td class="border-r border-b border-[#CBD5E1]"><div class="photo-slot-box" id="prevAfter0"><span class="text-[8px] text-[#94A3B8]">[ Foto AFTER 1 ]</span></div></td><td class="border-b border-[#CBD5E1]"><div class="photo-slot-box" id="prevAfter1"><span class="text-[8px] text-[#94A3B8]">[ Foto AFTER 2 ]</span></div></td></tr>
-                  <tr class="photo-slot-label-row"><td class="bg-[#ECFDF5] border-r border-b border-[#CBD5E1] text-center text-[8.5px] font-bold text-[#047857]">AFTER 3</td><td class="bg-[#ECFDF5] border-b border-[#CBD5E1] text-center text-[8.5px] font-bold text-[#047857]">AFTER 4</td></tr>
-                  <tr class="photo-slot-media-row"><td class="border-r border-[#CBD5E1]"><div class="photo-slot-box" id="prevAfter2"><span class="text-[8px] text-[#94A3B8]">[ Foto AFTER 3 ]</span></div></td><td><div class="photo-slot-box" id="prevAfter3"><span class="text-[8px] text-[#94A3B8]">[ Foto AFTER 4 ]</span></div></td></tr>
-                </tbody></table>
-              </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="resetForm()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition border border-slate-700">
+                    <i data-lucide="file-plus" class="w-4 h-4"></i><span>Buat Baru</span>
+                </button>
+                <button type="button" onclick="openHistoryDrawer()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 transition border border-slate-700 relative">
+                    <i data-lucide="folder-clock" class="w-4 h-4 text-sky-400"></i><span>Riwayat</span>
+                    <span id="historyCountBadge" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#0284C7] text-white">0</span>
+                </button>
+                <button type="button" onclick="saveCurrentSettlement()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-sm">
+                    <i data-lucide="save" class="w-4 h-4"></i><span>Simpan</span>
+                </button>
+                <button type="button" onclick="triggerPrintPDF()" class="px-3.5 py-2 rounded-lg bg-[#0284C7] hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-sm">
+                    <i data-lucide="printer" class="w-4 h-4"></i><span>Print/PDF</span>
+                </button>
             </div>
-          </div>
         </div>
-      </div>
-    </section>
-  </main>
 
-  <div id="historyDrawerOverlay" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden transition-opacity" onclick="closeHistoryDrawer()"></div>
-  <aside id="historyDrawer" class="no-print fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
-    <div class="bg-[#0F172A] text-white px-5 py-4 border-b-4 border-[#0284C7] flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <i data-lucide="database" class="w-5 h-5 text-sky-400"></i>
-        <div><h3 class="text-sm font-bold">Arsip Settlement Tersimpan</h3><p class="text-[11px] text-slate-300">Tersimpan otomatis di penyimpanan browser perangkat ini</p></div>
-      </div>
-      <button type="button" onclick="closeHistoryDrawer()" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
-    </div>
-    <div class="p-4 border-b border-slate-200 bg-slate-50">
-      <div class="relative">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-        <input type="text" id="historySearchInput" oninput="renderHistoryList()" placeholder="Cari berdasarkan Site Name, No. TT, atau PIC..." class="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#0284C7]" />
-      </div>
-    </div>
-    <div id="historyListContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-  </aside>
+        <div class="lg:hidden grid grid-cols-2 border-t border-slate-800 bg-slate-900 text-xs font-semibold">
+            <button type="button" id="tabBtnForm" onclick="switchMobileTab('form')" class="py-2.5 text-center border-b-2 border-[#0284C7] text-sky-400 flex items-center justify-center gap-1.5">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Input Form
+            </button>
+            <button type="button" id="tabBtnPreview" onclick="switchMobileTab('preview')" class="py-2.5 text-center border-b-2 border-transparent text-slate-400 flex items-center justify-center gap-1.5">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Pratinjau A4
+            </button>
+        </div>
+    </header>
 
-  <script>
-    const DB_NAME = 'SettlementClearanceDB'; const DB_VERSION = 1; const STORE_NAME = 'settlements';
-    let db = null; let currentRecordId = null; let photoFitMode = 'contain';
-    const appState = { tanggal: '', noTT: '', siteName: '', pic: '', cluster: '', kordinator: '', nominalRaw: '', deskripsi: '', beforePhotos: [null, null, null, null], afterPhotos: [null, null, null, null] };
+    <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    function initIndexedDB() { return new Promise((resolve, reject) => { const request = indexedDB.open(DB_NAME, DB_VERSION); request.onupgradeneeded = (event) => { const database = event.target.result; if (!database.objectStoreNames.contains(STORE_NAME)) { const store = database.createObjectStore(STORE_NAME, { keyPath: 'id' }); store.createIndex('updatedAt', 'updatedAt', { unique: false }); } }; request.onsuccess = (event) => { db = event.target.result; resolve(db); }; request.onerror = (event) => { console.error('IndexedDB error:', event.target.error); reject(event.target.error); }; }); }
-    function getAllSettlementsFromDB() { return new Promise((resolve, reject) => { if (!db) return resolve([]); const tx = db.transaction(STORE_NAME, 'readonly'); const store = tx.objectStore(STORE_NAME); const req = store.getAll(); req.onsuccess = () => { const items = req.result || []; items.sort((a, b) => b.updatedAt - a.updatedAt); resolve(items); }; req.onerror = () => reject(req.error); }); }
-    function putSettlementToDB(record) { return new Promise((resolve, reject) => { const tx = db.transaction(STORE_NAME, 'readwrite'); const store = tx.objectStore(STORE_NAME); const req = store.put(record); req.onsuccess = () => resolve(record); req.onerror = () => reject(req.error); }); }
-    function deleteSettlementFromDB(id) { return new Promise((resolve, reject) => { const tx = db.transaction(STORE_NAME, 'readwrite'); const store = tx.objectStore(STORE_NAME); const req = store.delete(id); req.onsuccess = () => resolve(); req.onerror = () => reject(req.error); }); }
+    <main class="flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-6 lg:px-6 lg:py-5">
+        
+        <!-- KOLOM KIRI: FORM INPUT -->
+        <section id="panelForm" class="no-print lg:col-span-5 xl:col-span-5 flex flex-col gap-4 p-4 lg:p-0">
+            
+            <div class="bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between">
+                <div class="flex items-center gap-2 text-xs">
+                    <span id="recordStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <span id="recordStatusText" class="font-semibold text-slate-700">Draft Baru (Belum Disimpan)</span>
+                </div>
+                <span class="text-[11px] text-slate-400">Auto-kompres aktif</span>
+            </div>
 
-    const BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    function formatTanggalIndo(isoDateStr) { if (!isoDateStr) return '-'; const parts = isoDateStr.split('-'); if (parts.length !== 3) return isoDateStr; const year = parts[0]; const monthIdx = parseInt(parts[1], 10) - 1; const day = parseInt(parts[2], 10); if (isNaN(monthIdx) || !BULAN_ID[monthIdx]) return isoDateStr; return `${day} ${BULAN_ID[monthIdx]} ${year}`; }
-    function formatRupiahDigits(digitsStr) { const cleaned = (digitsStr || '').replace(/\D/g, ''); if (!cleaned) return ''; return cleaned.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
-    function handleNominalInput(inputEl) { const formatted = formatRupiahDigits(inputEl.value); inputEl.value = formatted; appState.nominalRaw = formatted; syncPreview(); }
+            <!-- Card 1: Informasi Pengajuan -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-[#0284C7] rounded-full"></span>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">1. Informasi Pengajuan</h2>
+                </div>
+                <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+                        <input type="date" id="inputTanggal" oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. TT</label>
+                        <input type="text" id="inputNoTT" placeholder="Contoh: TT-001" oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]" />
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Site Name</label>
+                        <input type="text" id="inputSiteName" placeholder="Nama Site" oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">PIC</label>
+                        <input type="text" id="inputPIC" placeholder="Nama PIC" oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Cluster</label>
+                        <input type="text" id="inputCluster" placeholder="Area Cluster" oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kordinator</label>
+                        <input type="text" id="inputKordinator" placeholder="Nama Koordinator" oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-sm font-bold text-slate-500">Rp</span>
+                            <input type="text" id="inputNominal" inputmode="numeric" placeholder="0" oninput="handleNominalInput(this)" class="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0284C7]" />
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Pekerjaan</label>
+                        <textarea id="inputDeskripsi" rows="3" placeholder="Detail pekerjaan..." oninput="syncPreview()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7] resize-none"></textarea>
+                    </div>
+                </div>
+            </div>
 
-    function syncPreview() {
-      appState.tanggal = document.getElementById('inputTanggal').value; appState.noTT = document.getElementById('inputNoTT').value; appState.siteName = document.getElementById('inputSiteName').value; appState.pic = document.getElementById('inputPIC').value; appState.cluster = document.getElementById('inputCluster').value; appState.kordinator = document.getElementById('inputKordinator').value; appState.deskripsi = document.getElementById('inputDeskripsi').value;
-      document.getElementById('prevTanggal').textContent = `: ${formatTanggalIndo(appState.tanggal)}`; document.getElementById('prevNoTT').textContent = `: ${appState.noTT.trim() || '-'}`; document.getElementById('prevSiteName').textContent = `: ${appState.siteName.trim() || '-'}`; document.getElementById('prevPIC').textContent = `: ${appState.pic.trim() || '-'}`; document.getElementById('prevCluster').textContent = `: ${appState.cluster.trim() || '-'}`; document.getElementById('prevKordinator').textContent = `: ${appState.kordinator.trim() || '-'}`; document.getElementById('prevNominal').textContent = `: Rp ${appState.nominalRaw || '0'}`;
-      const prevDescEl = document.getElementById('prevDeskripsi'); if (appState.deskripsi.trim()) { prevDescEl.textContent = appState.deskripsi; } else { prevDescEl.innerHTML = '<span class="italic text-[#94A3B8]">Tuliskan detail pekerjaan / clearance note di sini...</span>'; }
-      for (let i = 0; i < 4; i++) { renderPreviewPhotoSlot('before', i); renderPreviewPhotoSlot('after', i); }
-    }
-    function renderPreviewPhotoSlot(type, index) { const containerId = type === 'before' ? `prevBefore${index}` : `prevAfter${index}`; const el = document.getElementById(containerId); const dataUrl = type === 'before' ? appState.beforePhotos[index] : appState.afterPhotos[index]; const label = `${type.toUpperCase()} ${index + 1}`; if (dataUrl) { const imgClass = photoFitMode === 'contain' ? 'photo-slot-img-fit' : 'photo-slot-img-fill'; el.innerHTML = `<img src="${dataUrl}" alt="${label}" class="${imgClass}" />`; } else { el.innerHTML = `<span class="text-[8.5px] text-[#94A3B8]">[ Foto ${label} ]</span>`; } }
-    function setPhotoFit(mode) { photoFitMode = mode; const btnContain = document.getElementById('btnFitContain'); const btnCover = document.getElementById('btnFitCover'); if (mode === 'contain') { btnContain.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0284C7] text-white transition'; btnCover.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition'; } else { btnCover.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0284C7] text-white transition'; btnContain.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition'; } syncPreview(); }
+            <!-- Card 2: Upload Foto BEFORE -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-red-50/80 border-b border-red-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-red-800">2. Foto BEFORE</h2>
+                    </div>
+                    <button type="button" onclick="addPhotoSlot('before')" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition shadow-sm">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Foto
+                    </button>
+                </div>
+                <div class="p-4 grid grid-cols-2 gap-3" id="beforeUploadGrid"></div>
+            </div>
 
-    function compressImageFile(file, maxWidth = 1000, quality = 0.78) { return new Promise((resolve, reject) => { if (!file || !file.type.startsWith('image/')) { return reject(new Error('File bukan gambar valid')); } const reader = new FileReader(); reader.onload = (e) => { const img = new Image(); img.onload = () => { let width = img.width; let height = img.height; if (width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; } const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height; const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, width, height); resolve(canvas.toDataURL('image/jpeg', quality)); }; img.onerror = reject; img.src = e.target.result; }; reader.onerror = reject; reader.readAsDataURL(file); }); }
-    async function handleSingleUpload(type, index, fileList) { if (!fileList || fileList.length === 0) return; try { const compressed = await compressImageFile(fileList[0]); if (type === 'before') { appState.beforePhotos[index] = compressed; } else { appState.afterPhotos[index] = compressed; } renderUploadCards(); syncPreview(); } catch (err) { showToast('Gagal memproses gambar. Pastikan format JPG/PNG.', 'error'); } }
-    async function handleBatchUpload(type, fileList) { if (!fileList || fileList.length === 0) return; const files = Array.from(fileList).slice(0, 4); const targetArr = type === 'before' ? appState.beforePhotos : appState.afterPhotos; let filePtr = 0; for (let i = 0; i < 4 && filePtr < files.length; i++) { if (!targetArr[i]) { targetArr[i] = await compressImageFile(files[filePtr++]); } } if (filePtr < files.length) { showToast('Maksimal 4 foto per kategori. Sisa foto diabaikan.', 'info'); } renderUploadCards(); syncPreview(); showToast(`${filePtr} foto ${type.toUpperCase()} berhasil dimuat`, 'success'); }
-    function removePhoto(type, index) { if (type === 'before') { appState.beforePhotos[index] = null; } else { appState.afterPhotos[index] = null; } renderUploadCards(); syncPreview(); }
-    function renderUploadCards() { renderGroupCards('before', 'beforeUploadGrid', appState.beforePhotos); renderGroupCards('after', 'afterUploadGrid', appState.afterPhotos); lucide.createIcons(); }
-    function renderGroupCards(type, containerId, photosArr) { const container = document.getElementById(containerId); const isBefore = type === 'before'; const badgeColor = isBefore ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'; const borderHover = isBefore ? 'hover:border-red-400' : 'hover:border-emerald-400'; container.innerHTML = photosArr.map((photo, idx) => { const title = `${type.toUpperCase()} ${idx + 1}`; if (photo) { return `<div class="relative group rounded-lg border border-slate-300 overflow-hidden bg-slate-100 h-28 flex items-center justify-center p-1"><img src="${photo}" alt="${title}" class="max-w-full max-h-full w-auto h-auto object-contain rounded-xs" /><div class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor} shadow-xs">${title}</div><div class="absolute inset-0 bg-slate-900/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2"><label class="cursor-pointer p-2 rounded-lg bg-white text-slate-800 hover:bg-sky-50 text-xs font-semibold shadow"><i data-lucide="refresh-cw" class="w-4 h-4"></i><input type="file" accept="image/*" class="hidden" onchange="handleSingleUpload('${type}', ${idx}, this.files)" /></label><button type="button" onclick="removePhoto('${type}', ${idx})" class="p-2 rounded-lg bg-red-600 text-white hover:bg-red-700 shadow"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`; } else { return `<label ondragover="event.preventDefault()" ondrop="handleDropSlot(event, '${type}', ${idx})" class="cursor-pointer rounded-lg border-2 border-dashed border-slate-300 ${borderHover} bg-slate-50/70 hover:bg-slate-100/80 transition h-28 flex flex-col items-center justify-center p-2 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor} mb-1">${title}</span><i data-lucide="camera" class="w-5 h-5 text-slate-400 mb-1"></i><span class="text-[11px] font-medium text-slate-600">Klik / Drop Foto</span><input type="file" accept="image/*" class="hidden" onchange="handleSingleUpload('${type}', ${idx}, this.files)" /></label>`; } }).join(''); }
-    function handleDropSlot(event, type, index) { event.preventDefault(); const files = event.dataTransfer?.files; if (files && files.length > 0) { handleSingleUpload(type, index, files); } }
+            <!-- Card 3: Upload Foto AFTER -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-emerald-50/80 border-b border-emerald-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-800">3. Foto AFTER</h2>
+                    </div>
+                    <button type="button" onclick="addPhotoSlot('after')" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Foto
+                    </button>
+                </div>
+                <div class="p-4 grid grid-cols-2 gap-3" id="afterUploadGrid"></div>
+            </div>
 
-    async function saveCurrentSettlement() { syncPreview(); if (!appState.siteName.trim() && !appState.noTT.trim()) { showToast('Isi minimal Site Name atau No. TT sebelum menyimpan.', 'error'); return; } const now = Date.now(); const id = currentRecordId || `STL-${now}`; const record = { id, updatedAt: now, tanggal: appState.tanggal, noTT: appState.noTT.trim(), siteName: appState.siteName.trim(), pic: appState.pic.trim(), cluster: appState.cluster.trim(), kordinator: appState.kordinator.trim(), nominalRaw: appState.nominalRaw, deskripsi: appState.deskripsi, beforePhotos: [...appState.beforePhotos], afterPhotos: [...appState.afterPhotos] }; try { await putSettlementToDB(record); currentRecordId = id; updateStatusBanner(true, record.siteName || record.noTT); await refreshHistoryBadgeAndList(); showToast('Data settlement & foto berhasil disimpan permanen!', 'success'); } catch (err) { console.error(err); showToast('Gagal menyimpan data ke penyimpanan lokal.', 'error'); } }
-    function updateStatusBanner(isSaved, label = '') { const dot = document.getElementById('recordStatusDot'); const txt = document.getElementById('recordStatusText'); if (isSaved) { dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500'; txt.textContent = `Tersimpan di Arsip (${label})`; } else { dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400'; txt.textContent = 'Draft Baru (Belum Disimpan)'; } }
-    function loadRecordIntoForm(record, asDuplicate = false) { currentRecordId = asDuplicate ? null : record.id; document.getElementById('inputTanggal').value = record.tanggal || getTodayISO(); document.getElementById('inputNoTT').value = asDuplicate ? '' : (record.noTT || ''); document.getElementById('inputSiteName').value = record.siteName || ''; document.getElementById('inputPIC').value = record.pic || ''; document.getElementById('inputCluster').value = record.cluster || ''; document.getElementById('inputKordinator').value = record.kordinator || ''; document.getElementById('inputNominal').value = record.nominalRaw || ''; document.getElementById('inputDeskripsi').value = record.deskripsi || ''; appState.nominalRaw = record.nominalRaw || ''; appState.beforePhotos = Array.isArray(record.beforePhotos) ? [...record.beforePhotos] : [null, null, null, null]; appState.afterPhotos = Array.isArray(record.afterPhotos) ? [...record.afterPhotos] : [null, null, null, null]; renderUploadCards(); syncPreview(); closeHistoryDrawer(); if (asDuplicate) { updateStatusBanner(false); showToast('Data diduplikasi sebagai draft baru.', 'info'); } else { updateStatusBanner(true, record.siteName || record.noTT); showToast('Data berhasil dimuat ke form.', 'success'); } }
-    function resetForm() { currentRecordId = null; document.getElementById('inputTanggal').value = getTodayISO(); document.getElementById('inputNoTT').value = ''; document.getElementById('inputSiteName').value = ''; document.getElementById('inputPIC').value = ''; document.getElementById('inputCluster').value = ''; document.getElementById('inputKordinator').value = ''; document.getElementById('inputNominal').value = ''; document.getElementById('inputDeskripsi').value = ''; appState.nominalRaw = ''; appState.beforePhotos = [null, null, null, null]; appState.afterPhotos = [null, null, null, null]; renderUploadCards(); syncPreview(); updateStatusBanner(false); showToast('Form dibersihkan untuk pengajuan baru.', 'info'); }
-    async function refreshHistoryBadgeAndList() { const list = await getAllSettlementsFromDB(); document.getElementById('historyCountBadge').textContent = list.length; renderHistoryList(list); }
-    
-    async function renderHistoryList(cachedList = null) {
-      const list = cachedList || await getAllSettlementsFromDB();
-      const query = (document.getElementById('historySearchInput').value || '').toLowerCase().trim();
-      const container = document.getElementById('historyListContainer');
-      const filtered = list.filter(item => (item.siteName || '').toLowerCase().includes(query) || (item.noTT || '').toLowerCase().includes(query) || (item.pic || '').toLowerCase().includes(query) || (item.cluster || '').toLowerCase().includes(query));
-      if (filtered.length === 0) { container.innerHTML = `<div class="text-center py-12 px-4"><i data-lucide="folder-open" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i><p class="text-xs font-semibold text-slate-600">Belum ada data settlement tersimpan</p><p class="text-[11px] text-slate-400 mt-1">Isi form lalu klik tombol <b>Simpan Data</b> untuk menyimpan arsip.</p></div>`; lucide.createIcons(); return; }
-      container.innerHTML = filtered.map(item => {
-        const beforeCount = (item.beforePhotos || []).filter(Boolean).length; const afterCount = (item.afterPhotos || []).filter(Boolean).length; const isActive = item.id === currentRecordId;
-        return `<div class="rounded-xl border ${isActive ? 'border-[#0284C7] bg-sky-50/40' : 'border-slate-200 bg-white'} p-3.5 shadow-xs transition"><div class="flex items-start justify-between gap-2"><div><span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold mb-1">${item.noTT || 'Tanpa No. TT'}</span><h4 class="text-sm font-bold text-slate-900 leading-snug">${item.siteName || 'Tanpa Nama Site'}</h4><p class="text-[11px] text-slate-500 mt-0.5">${formatTanggalIndo(item.tanggal)} • PIC: <span class="font-medium text-slate-700">${item.pic || '-'}</span></p></div><span class="text-xs font-bold text-[#0284C7] whitespace-nowrap">Rp ${item.nominalRaw || '0'}</span></div><div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2"><div class="flex items-center gap-2 text-[10px] font-semibold"><span class="px-1.5 py-0.5 rounded bg-red-50 text-red-700">Before: ${beforeCount}/4</span><span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">After: ${afterCount}/4</span></div><div class="flex items-center gap-1.5"><button type="button" onclick='handleLoadClick("${item.id}", false)' class="px-2.5 py-1 rounded-md bg-[#0284C7] hover:bg-sky-600 text-white text-[11px] font-semibold transition">Buka</button><button type="button" title="Download PDF" onclick='downloadRecordPDFById("${item.id}")' class="p-1.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-600 transition"><i data-lucide="download" class="w-3.5 h-3.5"></i></button><button type="button" title="Duplikasi Data" onclick='handleLoadClick("${item.id}", true)' class="p-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button><button type="button" title="Hapus Arsip" onclick='handleDeleteClick("${item.id}")' class="p-1.5 rounded-md bg-red-50 hover:bg-red-100 text-red-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div></div>`;
-      }).join('');
-      lucide.createIcons();
-    }
-    async function handleLoadClick(id, asDuplicate) { const list = await getAllSettlementsFromDB(); const found = list.find(x => x.id === id); if (found) loadRecordIntoForm(found, asDuplicate); }
-    async function handleDeleteClick(id) { await deleteSettlementFromDB(id); if (currentRecordId === id) { currentRecordId = null; updateStatusBanner(false); } await refreshHistoryBadgeAndList(); showToast('Arsip berhasil dihapus.', 'info'); }
+            <!-- Bottom Actions -->
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-600">Tampilan:</span>
+                    <button type="button" id="btnFitContain" onclick="setPhotoFit('contain')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0284C7] text-white transition">Fit</button>
+                    <button type="button" id="btnFitCover" onclick="setPhotoFit('cover')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Fill</button>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button type="button" onclick="downloadDirectPDF()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="download" class="w-4 h-4"></i><span>Unduh PDF</span>
+                    </button>
+                    <button type="button" onclick="triggerPrintPDF()" class="px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
+                        <i data-lucide="printer" class="w-4 h-4"></i><span>Print</span>
+                    </button>
+                </div>
+            </div>
 
-    async function downloadRecordPDFById(id) { const list = await getAllSettlementsFromDB(); const found = list.find(x => x.id === id); if (found) { downloadRecordPDF(found); } else { showToast('Data tidak ditemukan.', 'error'); } }
-    async function downloadRecordPDF(record) {
-      showToast('Menyiapkan PDF...', 'info');
-      const savedState = JSON.parse(JSON.stringify(appState));
-      const previewTextIds = ['prevTanggal', 'prevNoTT', 'prevSiteName', 'prevPIC', 'prevCluster', 'prevKordinator', 'prevNominal', 'prevDeskripsi'];
-      const savedInnerHTML = {}; previewTextIds.forEach(id => { savedInnerHTML[id] = document.getElementById(id).innerHTML; });
-      const savedPhotoHTML = {}; for(let i=0; i<4; i++) { savedPhotoHTML[`prevBefore${i}`] = document.getElementById(`prevBefore${i}`).innerHTML; savedPhotoHTML[`prevAfter${i}`] = document.getElementById(`prevAfter${i}`).innerHTML; }
-      appState.tanggal = record.tanggal; appState.noTT = record.noTT; appState.siteName = record.siteName; appState.pic = record.pic; appState.cluster = record.cluster; appState.kordinator = record.kordinator; appState.nominalRaw = record.nominalRaw; appState.deskripsi = record.deskripsi; appState.beforePhotos = [...record.beforePhotos]; appState.afterPhotos = [...record.afterPhotos];
-      syncPreview();
-      const element = document.getElementById('a4DocumentSheet');
-      const siteSlug = (record.siteName || record.noTT || 'Dokumen').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
-      const filename = `Settlement_Clearance_${siteSlug}.pdf`;
-      const opt = { margin: 0, filename: filename, image: { type: 'jpeg', quality: 0.96 }, html2canvas: { scale: 2, useCORS: true, logging: false }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
-      try { await html2pdf().set(opt).from(element).save(); showToast('PDF berhasil diunduh!', 'success'); } catch (err) { console.error(err); showToast('Gagal membuat PDF.', 'error'); }
-      Object.assign(appState, savedState); previewTextIds.forEach(id => { document.getElementById(id).innerHTML = savedInnerHTML[id]; }); for(let i=0; i<4; i++) { document.getElementById(`prevBefore${i}`).innerHTML = savedPhotoHTML[`prevBefore${i}`]; document.getElementById(`prevAfter${i}`).innerHTML = savedPhotoHTML[`prevAfter${i}`]; }
-    }
+        </section>
 
-    function triggerPrintPDF() { window.print(); }
-    function downloadDirectPDF() { const element = document.getElementById('a4DocumentSheet'); const siteSlug = (appState.siteName || appState.noTT || 'Dokumen').trim().replace(/[^a-zA-Z0-9_-]+/g, '_'); const filename = `Settlement_Clearance_${siteSlug}.pdf`; showToast('Menyiapkan file PDF A4...', 'info'); const opt = { margin: 0, filename: filename, image: { type: 'jpeg', quality: 0.96 }, html2canvas: { scale: 2, useCORS: true, logging: false }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }; html2pdf().set(opt).from(element).save().then(() => { showToast('File PDF berhasil diunduh!', 'success'); }); }
+        <!-- KOLOM KANAN: LIVE PREVIEW A4 -->
+        <section id="panelPreview" class="hidden lg:flex lg:col-span-7 xl:col-span-7 flex-col items-center">
+            <div class="no-print w-full flex items-center justify-between px-4 lg:px-1 mb-2">
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                    <i data-lucide="file-text" class="w-4 h-4 text-[#0284C7]"></i>
+                    <span>Pratinjau Dokumen A4</span>
+                </div>
+                <span class="text-[11px] text-slate-500">Multi-Page Ready</span>
+            </div>
 
-    function adjustA4Scale() { const wrapper = document.querySelector('.preview-wrapper'); const scaler = document.getElementById('a4ScaleContainer'); if (!wrapper || !scaler) return; const availableWidth = wrapper.clientWidth - 32; const a4PixelWidth = 794; if (availableWidth < a4PixelWidth && availableWidth > 200) { const scale = availableWidth / a4PixelWidth; scaler.style.transform = `scale(${scale})`; scaler.style.height = `${1123 * scale}px`; } else { scaler.style.transform = 'none'; scaler.style.height = 'auto'; } }
-    function switchMobileTab(tab) { const panelForm = document.getElementById('panelForm'); const panelPreview = document.getElementById('panelPreview'); const btnForm = document.getElementById('tabBtnForm'); const btnPreview = document.getElementById('tabBtnPreview'); if (tab === 'form') { panelForm.classList.remove('hidden'); panelPreview.classList.add('hidden'); btnForm.className = 'py-2.5 text-center border-b-2 border-[#0284C7] text-sky-400 flex items-center justify-center gap-1.5'; btnPreview.className = 'py-2.5 text-center border-b-2 border-transparent text-slate-400 flex items-center justify-center gap-1.5'; } else { panelForm.classList.add('hidden'); panelPreview.classList.remove('hidden'); panelPreview.classList.add('flex'); btnPreview.className = 'py-2.5 text-center border-b-2 border-[#0284C7] text-sky-400 flex items-center justify-center gap-1.5'; btnForm.className = 'py-2.5 text-center border-b-2 border-transparent text-slate-400 flex items-center justify-center gap-1.5'; setTimeout(adjustA4Scale, 50); } }
-    function openHistoryDrawer() { document.getElementById('historyDrawerOverlay').classList.remove('hidden'); document.getElementById('historyDrawer').classList.remove('translate-x-full'); refreshHistoryBadgeAndList(); }
-    function closeHistoryDrawer() { document.getElementById('historyDrawerOverlay').classList.add('hidden'); document.getElementById('historyDrawer').classList.add('translate-x-full'); }
-    function showToast(message, type = 'info') { const container = document.getElementById('toastContainer'); const colors = { success: 'bg-emerald-600 text-white', error: 'bg-red-600 text-white', info: 'bg-slate-800 text-white' }; const toast = document.createElement('div'); toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300`; toast.textContent = message; container.appendChild(toast); setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 2800); }
-    function getTodayISO() { const d = new Date(); const yyyy = d.getFullYear(); const mm = String(d.getMonth() + 1).padStart(2, '0'); const dd = String(d.getDate()).padStart(2, '0'); return `${yyyy}-${mm}-${dd}`; }
+            <div class="preview-wrapper w-full min-h-[600px] print-only-container">
+                <div id="a4ScaleContainer" class="a4-scale-container">
+                    
+                    <!-- LEMBAR DOKUMEN A4 UTAMA -->
+                    <div id="a4DocumentSheet" class="a4-sheet shadow-xl rounded-sm">
+                        
+                        <!-- HEADER & INFORMASI -->
+                        <div class="a4-top-block">
+                            <div class="bg-[#0F172A] border-b-[4px] border-[#0284C7] px-4 py-2 flex items-center justify-between">
+                                <span class="text-white font-extrabold text-[14px] tracking-wide">FORM SETTLEMENT CLEARANCE</span>
+                                <span class="text-[#38BDF8] font-bold text-[10px] tracking-wider whitespace-nowrap">CLEARANCE NOTE</span>
+                            </div>
 
-    window.addEventListener('DOMContentLoaded', async () => { document.getElementById('inputTanggal').value = getTodayISO(); renderUploadCards(); syncPreview(); adjustA4Scale(); try { await initIndexedDB(); await refreshHistoryBadgeAndList(); } catch (err) { console.warn('IndexedDB tidak tersedia:', err); } lucide.createIcons(); });
-    window.addEventListener('resize', adjustA4Scale);
-  </script>
+                            <div class="mt-2">
+                                <div class="flex items-center gap-1.5 mb-1">
+                                    <span class="text-[#0284C7] font-extrabold text-[10.5px] leading-none">▎</span>
+                                    <span class="text-[#0F172A] font-bold text-[9.5px] tracking-wider uppercase">INFORMASI PENGAJUAN & DETAIL SITE</span>
+                                </div>
+                                <table class="w-full border-collapse text-[10px]">
+                                    <tbody>
+                                        <tr>
+                                            <td class="w-[20%] bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">Tanggal Pengajuan</td>
+                                            <td class="w-[30%] bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-medium" id="prevTanggal">: -</td>
+                                            <td class="w-[18%] bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">PIC</td>
+                                            <td class="w-[32%] bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-medium" id="prevPIC">: -</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">No. TT</td>
+                                            <td class="bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-medium" id="prevNoTT">: -</td>
+                                            <td class="bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">Cluster</td>
+                                            <td class="bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-medium" id="prevCluster">: -</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">Site Name</td>
+                                            <td class="bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-semibold" id="prevSiteName">: -</td>
+                                            <td class="bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">Kordinator</td>
+                                            <td class="bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-medium" id="prevKordinator">: -</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="bg-[#F8FAFC] border border-[#CBD5E1] px-2.5 py-1 font-semibold text-[#334155]">Nominal Request</td>
+                                            <td colspan="3" class="bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#0F172A] font-bold text-[11px]" id="prevNominal">: Rp 0</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="mt-1.5">
+                                <div class="flex items-center gap-1.5 mb-1">
+                                    <span class="text-[#0284C7] font-extrabold text-[10.5px] leading-none">▎</span>
+                                    <span class="text-[#0F172A] font-bold text-[9.5px] tracking-wider uppercase">DESKRIPSI PEKERJAAN</span>
+                                </div>
+                                <div class="w-full min-h-[38px] border border-[#CBD5E1] bg-white px-2.5 py-1 text-[9px] leading-snug text-[#0F172A] whitespace-pre-line" id="prevDeskripsi">
+                                    <span class="italic text-[#94A3B8]">Tuliskan detail pekerjaan / clearance note di sini...</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 3: FOTO BEFORE -->
+                        <div class="a4-photo-group mt-2">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="text-[#0284C7] font-extrabold text-[10.5px] leading-none">▎</span>
+                                <span class="text-[#0F172A] font-bold text-[9.5px] tracking-wider uppercase">DOKUMENTASI FOTO — BEFORE</span>
+                            </div>
+                            <table class="photo-grid-table" id="previewBeforeTable">
+                                <tbody id="previewBeforeBody"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- SECTION 4: FOTO AFTER -->
+                        <div class="a4-photo-group mt-2">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="text-[#0284C7] font-extrabold text-[10.5px] leading-none">▎</span>
+                                <span class="text-[#0F172A] font-bold text-[9.5px] tracking-wider uppercase">DOKUMENTASI FOTO — AFTER</span>
+                            </div>
+                            <table class="photo-grid-table" id="previewAfterTable">
+                                <tbody id="previewAfterBody"></tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- DRAWER RIWAYAT -->
+    <div id="historyDrawerOverlay" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden transition-opacity" onclick="closeHistoryDrawer()"></div>
+    <aside id="historyDrawer" class="no-print fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="bg-[#0F172A] text-white px-5 py-4 border-b-4 border-[#0284C7] flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="database" class="w-5 h-5 text-sky-400"></i>
+                <div>
+                    <h3 class="text-sm font-bold">Arsip Settlement</h3>
+                    <p class="text-[11px] text-slate-300">Penyimpanan lokal browser</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeHistoryDrawer()" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div class="p-4 border-b border-slate-200 bg-slate-50">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="historySearchInput" oninput="renderHistoryList()" placeholder="Cari Site, No. TT, PIC..." class="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#0284C7]" />
+            </div>
+        </div>
+        <div id="historyListContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    </aside>
+
+    <script>
+        // =========================================================================
+        // 1. STATE & CONFIGURATION
+        // =========================================================================
+        const DB_NAME = 'SettlementClearanceDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'settlements';
+
+        let db = null;
+        let currentRecordId = null;
+        let photoFitMode = 'contain';
+
+        const appState = {
+            tanggal: '', noTT: '', siteName: '', pic: '', cluster: '', kordinator: '', nominalRaw: '', deskripsi: '',
+            beforePhotos: [],
+            afterPhotos: []
+        };
+
+        // =========================================================================
+        // 2. INDEXEDDB HELPERS
+        // =========================================================================
+        function initIndexedDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (event) => {
+                    const database = event.target.result;
+                    if (!database.objectStoreNames.contains(STORE_NAME)) {
+                        const store = database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                        store.createIndex('updatedAt', 'updatedAt', { unique: false });
+                    }
+                };
+                request.onsuccess = (event) => { db = event.target.result; resolve(db); };
+                request.onerror = (event) => reject(event.target.error);
+            });
+        }
+
+        function getAllSettlementsFromDB() {
+            return new Promise((resolve, reject) => {
+                if (!db) return resolve([]);
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const req = tx.objectStore(STORE_NAME).getAll();
+                req.onsuccess = () => {
+                    const items = req.result || [];
+                    items.sort((a, b) => b.updatedAt - a.updatedAt);
+                    resolve(items);
+                };
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function putSettlementToDB(record) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const req = tx.objectStore(STORE_NAME).put(record);
+                req.onsuccess = () => resolve(record);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function deleteSettlementFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const req = tx.objectStore(STORE_NAME).delete(id);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        // =========================================================================
+        // 3. FORMATTERS
+        // =========================================================================
+        const BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        
+        function formatTanggalIndo(isoDateStr) {
+            if (!isoDateStr) return '-';
+            const parts = isoDateStr.split('-');
+            if (parts.length !== 3) return isoDateStr;
+            const year = parts[0];
+            const monthIdx = parseInt(parts[1], 10) - 1;
+            const day = parseInt(parts[2], 10);
+            if (isNaN(monthIdx) || !BULAN_ID[monthIdx]) return isoDateStr;
+            return `${day} ${BULAN_ID[monthIdx]} ${year}`;
+        }
+
+        function formatRupiahDigits(digitsStr) {
+            const cleaned = (digitsStr || '').replace(/\D/g, '');
+            if (!cleaned) return '';
+            return cleaned.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function handleNominalInput(inputEl) {
+            const formatted = formatRupiahDigits(inputEl.value);
+            inputEl.value = formatted;
+            appState.nominalRaw = formatted;
+            syncPreview();
+        }
+
+        // =========================================================================
+        // 4. SYNC PREVIEW - PERBAIKAN: TIDAK RENDER FRAME KOSONG
+        // =========================================================================
+        function syncPreview() {
+            appState.tanggal = document.getElementById('inputTanggal').value;
+            appState.noTT = document.getElementById('inputNoTT').value;
+            appState.siteName = document.getElementById('inputSiteName').value;
+            appState.pic = document.getElementById('inputPIC').value;
+            appState.cluster = document.getElementById('inputCluster').value;
+            appState.kordinator = document.getElementById('inputKordinator').value;
+            appState.deskripsi = document.getElementById('inputDeskripsi').value;
+
+            document.getElementById('prevTanggal').textContent = `: ${formatTanggalIndo(appState.tanggal)}`;
+            document.getElementById('prevNoTT').textContent = `: ${appState.noTT.trim() || '-'}`;
+            document.getElementById('prevSiteName').textContent = `: ${appState.siteName.trim() || '-'}`;
+            document.getElementById('prevPIC').textContent = `: ${appState.pic.trim() || '-'}`;
+            document.getElementById('prevCluster').textContent = `: ${appState.cluster.trim() || '-'}`;
+            document.getElementById('prevKordinator').textContent = `: ${appState.kordinator.trim() || '-'}`;
+            document.getElementById('prevNominal').textContent = `: Rp ${appState.nominalRaw || '0'}`;
+
+            const prevDescEl = document.getElementById('prevDeskripsi');
+            if (appState.deskripsi.trim()) {
+                prevDescEl.textContent = appState.deskripsi;
+            } else {
+                prevDescEl.innerHTML = '<span class="italic text-[#94A3B8]">Tuliskan detail pekerjaan / clearance note di sini...</span>';
+            }
+
+            renderPreviewPhotos('before');
+            renderPreviewPhotos('after');
+        }
+
+        // PERBAIKAN: Tidak render frame kosong, sesuaikan jumlah kolom dengan foto
+        function renderPreviewPhotos(type) {
+            const tbodyId = type === 'before' ? 'previewBeforeBody' : 'previewAfterBody';
+            const tbody = document.getElementById(tbodyId);
+            const photos = type === 'before' ? appState.beforePhotos : appState.afterPhotos;
+            const labelClass = type === 'before' ? 'before-label' : 'after-label';
+            
+            tbody.innerHTML = '';
+            
+            if (photos.length === 0) {
+                tbody.innerHTML = `
+                    <tr class="photo-slot-label-row ${labelClass}">
+                        <th colspan="2">Belum ada foto ${type.toUpperCase()}</th>
+                    </tr>
+                    <tr class="photo-slot-media-row">
+                        <td colspan="2">
+                            <div class="photo-slot-box">
+                                <span class="text-[8.5px] text-[#94A3B8]">[ Tambahkan foto ${type.toUpperCase()} ]</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Group photos into pairs (2 per row)
+            for (let i = 0; i < photos.length; i += 2) {
+                const photo1 = photos[i];
+                const photo2 = photos[i + 1] || null;
+
+                // Label row - jika hanya 1 foto di row ini, colspan=2
+                const labelRow = document.createElement('tr');
+                labelRow.className = `photo-slot-label-row ${labelClass}`;
+                if (photo2) {
+                    labelRow.innerHTML = `
+                        <th>${type.toUpperCase()} ${i + 1}</th>
+                        <th>${type.toUpperCase()} ${i + 2}</th>
+                    `;
+                } else {
+                    labelRow.innerHTML = `<th colspan="2">${type.toUpperCase()} ${i + 1}</th>`;
+                }
+                tbody.appendChild(labelRow);
+
+                // Media row
+                const mediaRow = document.createElement('tr');
+                mediaRow.className = 'photo-slot-media-row';
+                
+                const imgClass = photoFitMode === 'contain' ? 'photo-slot-img-fit' : 'photo-slot-img-fill';
+                
+                if (photo2) {
+                    // 2 foto: render 2 cell
+                    const cell1 = document.createElement('td');
+                    cell1.innerHTML = `
+                        <div class="photo-slot-box">
+                            <img src="${photo1}" alt="${type.toUpperCase()} ${i+1}" class="${imgClass}" />
+                        </div>
+                    `;
+                    mediaRow.appendChild(cell1);
+
+                    const cell2 = document.createElement('td');
+                    cell2.innerHTML = `
+                        <div class="photo-slot-box">
+                            <img src="${photo2}" alt="${type.toUpperCase()} ${i+2}" class="${imgClass}" />
+                        </div>
+                    `;
+                    mediaRow.appendChild(cell2);
+                } else {
+                    // 1 foto saja: render 1 cell dengan colspan=2, foto di tengah
+                    const cell1 = document.createElement('td');
+                    cell1.colSpan = 2;
+                    cell1.innerHTML = `
+                        <div class="photo-slot-box" style="max-width: 50%; margin: 0 auto;">
+                            <img src="${photo1}" alt="${type.toUpperCase()} ${i+1}" class="${imgClass}" />
+                        </div>
+                    `;
+                    mediaRow.appendChild(cell1);
+                }
+
+                tbody.appendChild(mediaRow);
+            }
+        }
+
+        function setPhotoFit(mode) {
+            photoFitMode = mode;
+            const btnContain = document.getElementById('btnFitContain');
+            const btnCover = document.getElementById('btnFitCover');
+            if (mode === 'contain') {
+                btnContain.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0284C7] text-white transition';
+                btnCover.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            } else {
+                btnCover.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0284C7] text-white transition';
+                btnContain.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            }
+            syncPreview();
+        }
+
+        // =========================================================================
+        // 5. PHOTO MANAGEMENT
+        // =========================================================================
+        function addPhotoSlot(type) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.multiple = true;
+            
+            input.onchange = async (e) => {
+                const files = e.target.files;
+                if (files.length > 0) {
+                    await handleBatchUpload(type, files);
+                }
+            };
+            input.click();
+        }
+
+        async function compressImageFile(file, maxWidth = 1000, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) return reject(new Error('Invalid image'));
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleBatchUpload(type, fileList) {
+            const files = Array.from(fileList);
+            const targetArr = type === 'before' ? appState.beforePhotos : appState.afterPhotos;
+            
+            for (const file of files) {
+                try {
+                    const compressed = await compressImageFile(file);
+                    targetArr.push(compressed);
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+            
+            renderUploadCards();
+            syncPreview();
+            showToast(`${files.length} foto ${type.toUpperCase()} ditambahkan`, 'success');
+        }
+
+        function removePhoto(type, index) {
+            if (type === 'before') {
+                appState.beforePhotos.splice(index, 1);
+            } else {
+                appState.afterPhotos.splice(index, 1);
+            }
+            renderUploadCards();
+            syncPreview();
+        }
+
+        function renderUploadCards() {
+            renderGroupCards('before', 'beforeUploadGrid', appState.beforePhotos);
+            renderGroupCards('after', 'afterUploadGrid', appState.afterPhotos);
+            lucide.createIcons();
+        }
+
+        function renderGroupCards(type, containerId, photosArr) {
+            const container = document.getElementById(containerId);
+            const isBefore = type === 'before';
+            const badgeColor = isBefore ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700';
+            
+            container.innerHTML = photosArr.map((photo, idx) => {
+                const title = `${type.toUpperCase()} ${idx + 1}`;
+                return `
+                    <div class="relative group rounded-lg border border-slate-300 overflow-hidden bg-slate-100 h-28 flex items-center justify-center p-1">
+                        <img src="${photo}" alt="${title}" class="max-w-full max-h-full w-auto h-auto object-contain rounded-xs" />
+                        <div class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor} shadow-xs">
+                            ${title}
+                        </div>
+                        <div class="absolute inset-0 bg-slate-900/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                            <button type="button" onclick="removePhoto('${type}', ${idx})" class="p-2 rounded-lg bg-red-600 text-white hover:bg-red-700 shadow">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 6. SAVE, LOAD, DELETE HISTORY
+        // =========================================================================
+        async function saveCurrentSettlement() {
+            syncPreview();
+            if (!appState.siteName.trim() && !appState.noTT.trim()) {
+                showToast('Isi minimal Site Name atau No. TT.', 'error');
+                return;
+            }
+
+            const now = Date.now();
+            const id = currentRecordId || `STL-${now}`;
+            const record = {
+                id, updatedAt: now,
+                tanggal: appState.tanggal, noTT: appState.noTT.trim(), siteName: appState.siteName.trim(),
+                pic: appState.pic.trim(), cluster: appState.cluster.trim(), kordinator: appState.kordinator.trim(),
+                nominalRaw: appState.nominalRaw, deskripsi: appState.deskripsi,
+                beforePhotos: [...appState.beforePhotos],
+                afterPhotos: [...appState.afterPhotos]
+            };
+
+            try {
+                await putSettlementToDB(record);
+                currentRecordId = id;
+                updateStatusBanner(true, record.siteName || record.noTT);
+                await refreshHistoryBadgeAndList();
+                showToast('Data berhasil disimpan!', 'success');
+            } catch (err) {
+                showToast('Gagal menyimpan data.', 'error');
+            }
+        }
+
+        function updateStatusBanner(isSaved, label = '') {
+            const dot = document.getElementById('recordStatusDot');
+            const txt = document.getElementById('recordStatusText');
+            if (isSaved) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                txt.textContent = `Tersimpan (${label})`;
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                txt.textContent = 'Draft Baru';
+            }
+        }
+
+        function loadRecordIntoForm(record, asDuplicate = false) {
+            currentRecordId = asDuplicate ? null : record.id;
+            document.getElementById('inputTanggal').value = record.tanggal || getTodayISO();
+            document.getElementById('inputNoTT').value = asDuplicate ? '' : (record.noTT || '');
+            document.getElementById('inputSiteName').value = record.siteName || '';
+            document.getElementById('inputPIC').value = record.pic || '';
+            document.getElementById('inputCluster').value = record.cluster || '';
+            document.getElementById('inputKordinator').value = record.kordinator || '';
+            document.getElementById('inputNominal').value = record.nominalRaw || '';
+            document.getElementById('inputDeskripsi').value = record.deskripsi || '';
+
+            appState.nominalRaw = record.nominalRaw || '';
+            appState.beforePhotos = Array.isArray(record.beforePhotos) ? [...record.beforePhotos] : [];
+            appState.afterPhotos = Array.isArray(record.afterPhotos) ? [...record.afterPhotos] : [];
+
+            renderUploadCards();
+            syncPreview();
+            closeHistoryDrawer();
+
+            if (asDuplicate) {
+                updateStatusBanner(false);
+                showToast('Diduplikasi sebagai draft baru.', 'info');
+            } else {
+                updateStatusBanner(true, record.siteName || record.noTT);
+                showToast('Data dimuat.', 'success');
+            }
+        }
+
+        function resetForm() {
+            currentRecordId = null;
+            document.getElementById('inputTanggal').value = getTodayISO();
+            document.getElementById('inputNoTT').value = '';
+            document.getElementById('inputSiteName').value = '';
+            document.getElementById('inputPIC').value = '';
+            document.getElementById('inputCluster').value = '';
+            document.getElementById('inputKordinator').value = '';
+            document.getElementById('inputNominal').value = '';
+            document.getElementById('inputDeskripsi').value = '';
+
+            appState.nominalRaw = '';
+            appState.beforePhotos = [];
+            appState.afterPhotos = [];
+
+            renderUploadCards();
+            syncPreview();
+            updateStatusBanner(false);
+            showToast('Form dibersihkan.', 'info');
+        }
+
+        async function refreshHistoryBadgeAndList() {
+            const list = await getAllSettlementsFromDB();
+            document.getElementById('historyCountBadge').textContent = list.length;
+            renderHistoryList(list);
+        }
+
+        async function renderHistoryList(cachedList = null) {
+            const list = cachedList || await getAllSettlementsFromDB();
+            const query = (document.getElementById('historySearchInput').value || '').toLowerCase().trim();
+            const container = document.getElementById('historyListContainer');
+
+            const filtered = list.filter(item =>
+                (item.siteName || '').toLowerCase().includes(query) ||
+                (item.noTT || '').toLowerCase().includes(query) ||
+                (item.pic || '').toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-12"><p class="text-xs font-semibold text-slate-600">Tidak ada data.</p></div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const beforeCount = item.beforePhotos.length;
+                const afterCount = item.afterPhotos.length;
+                const isActive = item.id === currentRecordId;
+
+                return `
+                  <div class="rounded-xl border ${isActive ? 'border-[#0284C7] bg-sky-50/40' : 'border-slate-200 bg-white'} p-3.5 shadow-xs transition">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold mb-1">${item.noTT || 'No TT'}</span>
+                        <h4 class="text-sm font-bold text-slate-900">${item.siteName || 'Site'}</h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${formatTanggalIndo(item.tanggal)} • PIC: ${item.pic || '-'}</p>
+                      </div>
+                      <span class="text-xs font-bold text-[#0284C7]">Rp ${item.nominalRaw || '0'}</span>
+                    </div>
+                    <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 text-[10px] font-semibold">
+                        <span class="px-1.5 py-0.5 rounded bg-red-50 text-red-700">Before: ${beforeCount}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">After: ${afterCount}</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" onclick='handleLoadClick("${item.id}", false)' class="px-2.5 py-1 rounded-md bg-[#0284C7] text-white text-[11px] font-semibold">Buka</button>
+                        <button type="button" title="Download PDF" onclick='downloadRecordPDFById("${item.id}")' class="p-1.5 rounded-md bg-emerald-50 text-emerald-600"><i data-lucide="download" class="w-3.5 h-3.5"></i></button>
+                        <button type="button" title="Duplikasi" onclick='handleLoadClick("${item.id}", true)' class="p-1.5 rounded-md bg-slate-100 text-slate-700"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                        <button type="button" title="Hapus" onclick='handleDeleteClick("${item.id}")' class="p-1.5 rounded-md bg-red-50 text-red-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function handleLoadClick(id, asDuplicate) {
+            const list = await getAllSettlementsFromDB();
+            const found = list.find(x => x.id === id);
+            if (found) loadRecordIntoForm(found, asDuplicate);
+        }
+
+        async function handleDeleteClick(id) {
+            await deleteSettlementFromDB(id);
+            if (currentRecordId === id) { currentRecordId = null; updateStatusBanner(false); }
+            await refreshHistoryBadgeAndList();
+            showToast('Arsip dihapus.', 'info');
+        }
+
+        // =========================================================================
+        // 7. PDF GENERATION - PERBAIKAN MULTI-PAGE
+        // =========================================================================
+        async function downloadRecordPDFById(id) {
+            const list = await getAllSettlementsFromDB();
+            const found = list.find(x => x.id === id);
+            if (found) downloadRecordPDF(found);
+        }
+
+        async function downloadRecordPDF(record) {
+            showToast('Menyiapkan PDF...', 'info');
+            
+            const savedState = JSON.parse(JSON.stringify(appState));
+            
+            appState.tanggal = record.tanggal;
+            appState.noTT = record.noTT;
+            appState.siteName = record.siteName;
+            appState.pic = record.pic;
+            appState.cluster = record.cluster;
+            appState.kordinator = record.kordinator;
+            appState.nominalRaw = record.nominalRaw;
+            appState.deskripsi = record.deskripsi;
+            appState.beforePhotos = [...record.beforePhotos];
+            appState.afterPhotos = [...record.afterPhotos];
+            
+            syncPreview();
+
+            // Tunggu sebentar agar DOM ter-render ulang
+            await new Promise(resolve => setTimeout(resolve, 300));
+
+            generatePDF(`Settlement_${record.siteName || record.noTT}.pdf`);
+
+            Object.assign(appState, savedState);
+            syncPreview();
+        }
+
+        function generatePDF(filename) {
+            const element = document.getElementById('a4DocumentSheet');
+            
+            const opt = {
+                margin: [5, 5, 5, 5],
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { 
+                    scale: 2, 
+                    useCORS: true, 
+                    logging: false,
+                    // Penting: biarkan canvas mengikuti tinggi konten asli
+                    windowWidth: element.scrollWidth
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                // PERBAIKAN: Hapus 'avoid-all', gunakan hanya 'css' dan 'legacy'
+                pagebreak: { mode: ['css', 'legacy'] }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast('PDF berhasil diunduh!', 'success');
+            }).catch(err => {
+                console.error(err);
+                showToast('Gagal membuat PDF.', 'error');
+            });
+        }
+
+        function triggerPrintPDF() { window.print(); }
+        function downloadDirectPDF() { 
+            const filename = `Settlement_${appState.siteName || appState.noTT || 'Draft'}.pdf`;
+            generatePDF(filename);
+        }
+
+        // =========================================================================
+        // 8. UI HELPERS
+        // =========================================================================
+        function adjustA4Scale() {
+            const wrapper = document.querySelector('.preview-wrapper');
+            const scaler = document.getElementById('a4ScaleContainer');
+            if (!wrapper || !scaler) return;
+            const availableWidth = wrapper.clientWidth - 32;
+            const a4PixelWidth = 794;
+            if (availableWidth < a4PixelWidth && availableWidth > 200) {
+                const scale = availableWidth / a4PixelWidth;
+                scaler.style.transform = `scale(${scale})`;
+                scaler.style.height = `${(scaler.scrollHeight || 1123) * scale}px`;
+            } else {
+                scaler.style.transform = 'none';
+                scaler.style.height = 'auto';
+            }
+        }
+
+        function switchMobileTab(tab) {
+            const panelForm = document.getElementById('panelForm');
+            const panelPreview = document.getElementById('panelPreview');
+            const btnForm = document.getElementById('tabBtnForm');
+            const btnPreview = document.getElementById('tabBtnPreview');
+
+            if (tab === 'form') {
+                panelForm.classList.remove('hidden');
+                panelPreview.classList.add('hidden');
+                btnForm.className = 'py-2.5 text-center border-b-2 border-[#0284C7] text-sky-400 flex items-center justify-center gap-1.5';
+                btnPreview.className = 'py-2.5 text-center border-b-2 border-transparent text-slate-400 flex items-center justify-center gap-1.5';
+            } else {
+                panelForm.classList.add('hidden');
+                panelPreview.classList.remove('hidden');
+                panelPreview.classList.add('flex');
+                btnPreview.className = 'py-2.5 text-center border-b-2 border-[#0284C7] text-sky-400 flex items-center justify-center gap-1.5';
+                btnForm.className = 'py-2.5 text-center border-b-2 border-transparent text-slate-400 flex items-center justify-center gap-1.5';
+                setTimeout(adjustA4Scale, 50);
+            }
+        }
+
+        function openHistoryDrawer() {
+            document.getElementById('historyDrawerOverlay').classList.remove('hidden');
+            document.getElementById('historyDrawer').classList.remove('translate-x-full');
+            refreshHistoryBadgeAndList();
+        }
+
+        function closeHistoryDrawer() {
+            document.getElementById('historyDrawerOverlay').classList.add('hidden');
+            document.getElementById('historyDrawer').classList.add('translate-x-full');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const colors = { success: 'bg-emerald-600 text-white', error: 'bg-red-600 text-white', info: 'bg-slate-800 text-white' };
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 2800);
+        }
+
+        function getTodayISO() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        // =========================================================================
+        // 9. INITIALIZATION
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            document.getElementById('inputTanggal').value = getTodayISO();
+            renderUploadCards();
+            syncPreview();
+            adjustA4Scale();
+            try {
+                await initIndexedDB();
+                await refreshHistoryBadgeAndList();
+            } catch (err) { console.warn('IndexedDB error:', err); }
+            lucide.createIcons();
+        });
+
+        window.addEventListener('resize', adjustA4Scale);
+    </script>
 </body>
 </html>
